@@ -12,10 +12,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP if uploaded directly
+      - name: Auto-Extract Latest ZIP (v1, v2, v3 ... v12+)
+        shell: bash
         run: |
-          if [ -f "boss-voice-alert-v1.zip" ]; then
-            unzip -o boss-voice-alert-v1.zip
+          shopt -s nullglob
+          zips=( *.zip )
+          if [ ${#zips[@]} -gt 0 ]; then
+            LATEST_ZIP=$(printf '%s\n' "${zips[@]}" | sort -V | tail -n 1)
+            echo "Extracting latest ZIP: $LATEST_ZIP"
+            unzip -o "$LATEST_ZIP"
+          else
+            echo "No ZIP file found, using existing repo files."
           fi
 
       - name: Set up JDK 17
