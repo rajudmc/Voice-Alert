@@ -1,4 +1,4 @@
-name: Build Boss Voice Alert APK
+name: Build Subu Android APK
 
 on:
   push:
@@ -8,22 +8,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
-      - name: Auto-Extract Latest ZIP (v1, v2, v3 ... v12+)
-        shell: bash
-        run: |
-          shopt -s nullglob
-          zips=( *.zip )
-          if [ ${#zips[@]} -gt 0 ]; then
-            LATEST_ZIP=$(printf '%s\n' "${zips[@]}" | sort -V | tail -n 1)
-            echo "Extracting latest ZIP: $LATEST_ZIP"
-            unzip -o "$LATEST_ZIP"
-          else
-            echo "No ZIP file found, using existing repo files."
-          fi
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -31,16 +19,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK Artifact
+      - name: Upload Subu APK
         uses: actions/upload-artifact@v4
         with:
-          name: Boss-Voice-Alert-APK
+          name: Subu-AI-APK
           path: app/build/outputs/apk/debug/app-debug.apk
