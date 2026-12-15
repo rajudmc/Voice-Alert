@@ -13,6 +13,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Unzip Subu Project ZIP
+        run: |
+          unzip -o Subu_Android_Project.zip -d .
+          if [ -d "Subu_Android_Project" ] && [ ! -f "settings.gradle.kts" ]; then
+            mv Subu_Android_Project/* Subu_Android_Project/.[!.]* . 2>/dev/null || true
+          fi
+          ls -la
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
