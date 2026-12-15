@@ -13,6 +13,18 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Unzip Project ZIP
+        run: |
+          if [ -f "subu_src.zip" ]; then
+            unzip -o subu_src.zip -d .
+          elif [ -f "Subu_Android_Project.zip" ]; then
+            unzip -o Subu_Android_Project.zip -d .
+          fi
+          if [ -d "Subu_Android_Project" ] && [ ! -f "settings.gradle.kts" ]; then
+            mv Subu_Android_Project/* Subu_Android_Project/.[!.]* . 2>/dev/null || true
+          fi
+          ls -la
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -21,6 +33,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Inject GitHub Gemini API Secret
         env:
